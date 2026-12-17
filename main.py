@@ -50,6 +50,7 @@ class Game:
         self.running = True
         self.on_title = True  # True 면 시작 화면, SPACE 를 누르면 False 가 되며 게임 시작
         self.reset()
+        self.paused = False
 
     def reset(self):
         """새 판을 시작한다. 스프라이트·점수·생명을 처음 상태로 되돌린다."""
@@ -61,6 +62,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.paused = False
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -85,6 +87,8 @@ class Game:
                 # TODO(F2): 스페이스 키를 누르면 self.player.shoot() 으로 총알을 만들어
                 #           self.bullets 와 self.all_sprites 두 그룹에 넣을 것. (게임 오버 중에는 쏘지 않게)
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
+                elif event.key == pygame.K_p and not self.on_title and not self.game_over:
+                    self.paused = not self.paused
 
     def handle_title_event(self, event):
         """시작 화면의 입력: SPACE 면 새 판 시작, ESC 면 종료. (적 생성·발사 없음)"""
@@ -97,7 +101,7 @@ class Game:
 
     # ---------------- 갱신 ----------------
     def update(self):
-        if self.game_over:
+        if self.game_over or self.paused:
             return  # 게임 오버면 화면(배경 포함)을 멈춤.
 
         self.background.update()
@@ -158,6 +162,11 @@ class Game:
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
         if self.game_over:
             self.draw_game_over()
+        if self.paused and not self.game_over:
+            self.screen.blit(self.dark_shade, (0, 0))
+            cx, cy = WIDTH // 2, HEIGHT // 2
+            self.draw_text("PAUSED", self.big_font, YELLOW, center=(cx, cy - 20))
+            self.draw_text("Press P to resume", self.font, WHITE, center=(cx, cy + 40))
         pygame.display.flip()
 
     def draw_title(self):
